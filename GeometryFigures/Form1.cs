@@ -1,17 +1,18 @@
 
+using System;
 using System.Drawing;
 using System.Windows.Forms;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using GeometryFigures.Figures;
 
 namespace GeometryFigures
 {
     public partial class Form1 : Form
     {
-        private readonly Square square;
-        private readonly Circle circle;
-        private readonly Rhomb rhomb;
-
-        private Figure selectedFigure;
+        private readonly HashSet<Figure> movingFigures =
+            new HashSet<Figure>();
 
         public Form1()
         {
@@ -28,11 +29,12 @@ namespace GeometryFigures
 
             Controls.Add(canvas);
 
-            square = new Square(120, 65, 80, canvas);
-            circle = new Circle(120, 180, 40, canvas);
-            rhomb = new Rhomb(120, 295, 100, 80, canvas);
-
-            selectedFigure = square;
+            Figure[] figures = new Figure[]
+            {
+                new Square(120, 65, 80, canvas),
+                new Circle(120, 180, 40, canvas),
+                new Rhomb(120, 295, 100, 80, canvas)
+            };
 
             ComboBox figureBox = new ComboBox();
             figureBox.Location = new Point(15, 20);
@@ -45,61 +47,120 @@ namespace GeometryFigures
 
             figureBox.SelectedIndex = 0;
 
-            figureBox.SelectedIndexChanged += (sender, e) =>
-            {
-                switch (figureBox.SelectedIndex)
-                {
-                    case 0:
-                        selectedFigure = square;
-                        break;
-
-                    case 1:
-                        selectedFigure = circle;
-                        break;
-
-                    case 2:
-                        selectedFigure = rhomb;
-                        break;
-                }
-            };
-
             Controls.Add(figureBox);
 
             Button drawButton = new Button();
             drawButton.Text = "Намалювати";
             drawButton.Location = new Point(165, 15);
-            drawButton.Size = new Size(150, 35);
-
-            drawButton.Click += (sender, e) =>
-            {
-                selectedFigure.DrawBlack();
-            };
+            drawButton.Size = new Size(125, 35);
 
             Controls.Add(drawButton);
 
             Button hideButton = new Button();
             hideButton.Text = "Стерти";
-            hideButton.Location = new Point(325, 15);
-            hideButton.Size = new Size(150, 35);
-
-            hideButton.Click += (sender, e) =>
-            {
-                selectedFigure.HideDrawingBackGround();
-            };
+            hideButton.Location = new Point(300, 15);
+            hideButton.Size = new Size(100, 35);
 
             Controls.Add(hideButton);
 
             Button moveButton = new Button();
             moveButton.Text = "Рух праворуч";
-            moveButton.Location = new Point(485, 15);
+            moveButton.Location = new Point(410, 15);
             moveButton.Size = new Size(150, 35);
 
-            moveButton.Click += (sender, e) =>
+            Controls.Add(moveButton);
+
+            Button moveAllButton = new Button();
+            moveAllButton.Text = "Рух усіх фігур";
+            moveAllButton.Location = new Point(570, 15);
+            moveAllButton.Size = new Size(215, 35);
+
+            Controls.Add(moveAllButton);
+
+            Figure SelectedFigure()
             {
-                selectedFigure.MoveRight();
+                return figures[figureBox.SelectedIndex];
+            }
+
+            void UpdateButtons()
+            {
+                bool isMoving =
+                    movingFigures.Contains(SelectedFigure());
+
+                drawButton.Enabled = !isMoving;
+                hideButton.Enabled = !isMoving;
+                moveButton.Enabled = !isMoving;
+
+                moveAllButton.Enabled =
+                    movingFigures.Count == 0;
+
+                Text = movingFigures.Count == 0
+                    ? "Geometry Figures"
+                    : $"Geometry Figures — рухається: {movingFigures.Count}";
+            }
+
+            async Task MoveFigureAsync(Figure figure)
+            {
+                if (!movingFigures.Add(figure))
+                {
+                    return;
+                }
+
+                UpdateButtons();
+
+                try
+                {
+                    await Task.Run(() => figure.MoveRight());
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+                finally
+                {
+                    movingFigures.Remove(figure);
+                    UpdateButtons();
+                }
+            }
+
+            figureBox.SelectedIndexChanged += (sender, e) =>
+            {
+                UpdateButtons();
             };
 
-            Controls.Add(moveButton);
+            drawButton.Click += (sender, e) =>
+            {
+                SelectedFigure().DrawBlack();
+            };
+
+            hideButton.Click += (sender, e) =>
+            {
+                SelectedFigure().HideDrawingBackGround();
+            };
+
+            moveButton.Click += async (sender, e) =>
+            {
+                await MoveFigureAsync(SelectedFigure());
+            };
+
+            moveAllButton.Click += async (sender, e) =>
+            {
+                await Task.WhenAll(
+                    figures.Select(MoveFigureAsync));
+            };
+
+            FormClosing += (sender, e) =>
+            {
+                if (movingFigures.Count > 0)
+                {
+                    e.Cancel = true;
+
+                    MessageBox.Show(
+                        "Дочекайтеся завершення руху фігур.");
+                }
+            };
+
+            UpdateButtons();
         }
     }
 }

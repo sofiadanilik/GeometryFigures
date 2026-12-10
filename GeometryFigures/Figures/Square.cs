@@ -11,7 +11,7 @@ namespace GeometryFigures.Figures
 
         public Square(int centerX, int centerY,
             int sideLength, Control drawingSurface)
-            : base(centerX, centerY)
+            : base(centerX, centerY, drawingSurface)
         {
             this.sideLength = sideLength;
             this.drawingSurface = drawingSurface;

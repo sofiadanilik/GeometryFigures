@@ -13,7 +13,7 @@ namespace GeometryFigures.Figures
         public Rhomb(int centerX, int centerY,
             int horDiagLen, int vertDiagLen,
             Control drawingSurface)
-            : base(centerX, centerY)
+           : base(centerX, centerY, drawingSurface)
         {
             this.horDiagLen = horDiagLen;
             this.vertDiagLen = vertDiagLen;

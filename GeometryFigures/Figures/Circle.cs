@@ -11,7 +11,7 @@ namespace GeometryFigures.Figures
 
         public Circle(int centerX, int centerY,
             int radius, Control drawingSurface)
-            : base(centerX, centerY)
+            : base(centerX, centerY, drawingSurface)
         {
             this.radius = radius;
             this.drawingSurface = drawingSurface;
