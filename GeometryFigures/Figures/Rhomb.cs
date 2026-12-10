@@ -25,6 +25,7 @@ namespace GeometryFigures.Figures
             drawingSurface.DrawOnCanvas(graphics =>
             {
                 using Pen pen = new Pen(color, 2);
+                pen.LineJoin = System.Drawing.Drawing2D.LineJoin.Round;
 
                 PointF[] points = new PointF[]
                 {
