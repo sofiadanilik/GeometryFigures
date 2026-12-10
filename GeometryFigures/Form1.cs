@@ -49,6 +49,18 @@ namespace GeometryFigures
             };
 
             Controls.Add(hideButton);
+
+            Button moveButton = new Button();
+            moveButton.Text = "Рух праворуч";
+            moveButton.Location = new Point(335, 15);
+            moveButton.Size = new Size(150, 35);
+
+            moveButton.Click += (sender, e) =>
+            {
+                square.MoveRight();
+            };
+
+            Controls.Add(moveButton);
         }
     }
 }
