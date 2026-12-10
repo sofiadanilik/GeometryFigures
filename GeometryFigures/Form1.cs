@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GeometryFigures.Figures;
+using GeometryFigures.Drawing;
 
 namespace GeometryFigures
 {
@@ -19,12 +20,14 @@ namespace GeometryFigures
             InitializeComponent();
 
             Text = "Geometry Figures";
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(800, 490);
+            StartPosition = FormStartPosition.CenterScreen;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
 
-            Panel canvas = new Panel();
-            canvas.Location = new Point(15, 65);
+            DrawingCanvas canvas = new DrawingCanvas();
+            canvas.Location = new Point(15, 105);
             canvas.Size = new Size(770, 370);
-            canvas.BackColor = Color.White;
             canvas.BorderStyle = BorderStyle.FixedSingle;
 
             Controls.Add(canvas);
@@ -77,6 +80,13 @@ namespace GeometryFigures
 
             Controls.Add(moveAllButton);
 
+            Button resetButton = new Button();
+            resetButton.Text = "Повернути на початок";
+            resetButton.Location = new Point(15, 60);
+            resetButton.Size = new Size(200, 35);
+
+            Controls.Add(resetButton);
+
             Figure SelectedFigure()
             {
                 return figures[figureBox.SelectedIndex];
@@ -92,6 +102,9 @@ namespace GeometryFigures
                 moveButton.Enabled = !isMoving;
 
                 moveAllButton.Enabled =
+                    movingFigures.Count == 0;
+
+                resetButton.Enabled =
                     movingFigures.Count == 0;
 
                 Text = movingFigures.Count == 0
@@ -147,6 +160,14 @@ namespace GeometryFigures
             {
                 await Task.WhenAll(
                     figures.Select(MoveFigureAsync));
+            };
+
+            resetButton.Click += (sender, e) =>
+            {
+                foreach (Figure figure in figures)
+                {
+                    figure.ResetPosition();
+                }
             };
 
             FormClosing += (sender, e) =>

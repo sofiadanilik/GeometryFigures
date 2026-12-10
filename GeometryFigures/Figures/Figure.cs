@@ -1,6 +1,6 @@
 ﻿
 using System;
-using System.Windows.Forms;
+using GeometryFigures.Drawing;
 
 namespace GeometryFigures.Figures
 {
@@ -9,14 +9,23 @@ namespace GeometryFigures.Figures
         protected int centerX;
         protected int centerY;
 
-        private readonly Control movementSurface;
+        private readonly int initialX;
+        private readonly int initialY;
+
+        protected readonly DrawingCanvas drawingSurface;
+
+        protected abstract float HalfWidth { get; }
 
         protected Figure(int centerX, int centerY,
-            Control drawingSurface)
+            DrawingCanvas drawingSurface)
         {
             this.centerX = centerX;
             this.centerY = centerY;
-            movementSurface = drawingSurface;
+
+            initialX = centerX;
+            initialY = centerY;
+
+            this.drawingSurface = drawingSurface;
         }
 
         public abstract void DrawBlack();
@@ -25,9 +34,9 @@ namespace GeometryFigures.Figures
 
         private void RunOnUiThread(Action action)
         {
-            if (movementSurface.InvokeRequired)
+            if (drawingSurface.InvokeRequired)
             {
-                movementSurface.Invoke(action);
+                drawingSurface.Invoke(action);
             }
             else
             {
@@ -39,7 +48,22 @@ namespace GeometryFigures.Figures
         {
             for (int i = 0; i < 50; i++)
             {
-                RunOnUiThread(DrawBlack);
+                bool canMove = false;
+
+                RunOnUiThread(() =>
+                {
+                    if (centerX + 5 + HalfWidth + 2
+                        <= drawingSurface.ClientSize.Width - 1)
+                    {
+                        DrawBlack();
+                        canMove = true;
+                    }
+                });
+
+                if (!canMove)
+                {
+                    break;
+                }
 
                 System.Threading.Thread.Sleep(100);
 
@@ -51,6 +75,19 @@ namespace GeometryFigures.Figures
             }
 
             RunOnUiThread(DrawBlack);
+        }
+
+        public void ResetPosition()
+        {
+            RunOnUiThread(() =>
+            {
+                HideDrawingBackGround();
+
+                centerX = initialX;
+                centerY = initialY;
+
+                DrawBlack();
+            });
         }
     }
 }

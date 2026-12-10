@@ -1,46 +1,48 @@
 ﻿
 using System.Drawing;
-using System.Windows.Forms;
+using GeometryFigures.Drawing;
 
 namespace GeometryFigures.Figures
 {
     public class Rhomb : Figure
     {
-        private int horDiagLen;
-        private int vertDiagLen;
-        private readonly Control drawingSurface;
+        private readonly int horDiagLen;
+        private readonly int vertDiagLen;
+
+        protected override float HalfWidth => horDiagLen / 2f;
 
         public Rhomb(int centerX, int centerY,
             int horDiagLen, int vertDiagLen,
-            Control drawingSurface)
-           : base(centerX, centerY, drawingSurface)
+            DrawingCanvas drawingSurface)
+            : base(centerX, centerY, drawingSurface)
         {
             this.horDiagLen = horDiagLen;
             this.vertDiagLen = vertDiagLen;
-            this.drawingSurface = drawingSurface;
         }
 
         private void Draw(Color color)
         {
-            using Graphics graphics = drawingSurface.CreateGraphics();
-            using Pen pen = new Pen(color, 2);
-
-            PointF[] points = new PointF[]
+            drawingSurface.DrawOnCanvas(graphics =>
             {
-                new PointF(centerX,
-                    centerY - vertDiagLen / 2f),
+                using Pen pen = new Pen(color, 2);
 
-                new PointF(centerX + horDiagLen / 2f,
-                    centerY),
+                PointF[] points = new PointF[]
+                {
+                    new PointF(centerX,
+                        centerY - vertDiagLen / 2f),
 
-                new PointF(centerX,
-                    centerY + vertDiagLen / 2f),
+                    new PointF(centerX + horDiagLen / 2f,
+                        centerY),
 
-                new PointF(centerX - horDiagLen / 2f,
-                    centerY)
-            };
+                    new PointF(centerX,
+                        centerY + vertDiagLen / 2f),
 
-            graphics.DrawPolygon(pen, points);
+                    new PointF(centerX - horDiagLen / 2f,
+                        centerY)
+                };
+
+                graphics.DrawPolygon(pen, points);
+            });
         }
 
         public override void DrawBlack()
