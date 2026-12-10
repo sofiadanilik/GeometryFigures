@@ -9,6 +9,7 @@ namespace GeometryFigures
     {
         private readonly Square square;
         private readonly Circle circle;
+        private readonly Rhomb rhomb;
 
         private Figure selectedFigure;
 
@@ -27,8 +28,9 @@ namespace GeometryFigures
 
             Controls.Add(canvas);
 
-            square = new Square(120, 120, 80, canvas);
-            circle = new Circle(120, 250, 40, canvas);
+            square = new Square(120, 65, 80, canvas);
+            circle = new Circle(120, 180, 40, canvas);
+            rhomb = new Rhomb(120, 295, 100, 80, canvas);
 
             selectedFigure = square;
 
@@ -39,18 +41,25 @@ namespace GeometryFigures
 
             figureBox.Items.Add("Квадрат");
             figureBox.Items.Add("Коло");
+            figureBox.Items.Add("Ромб");
 
             figureBox.SelectedIndex = 0;
 
             figureBox.SelectedIndexChanged += (sender, e) =>
             {
-                if (figureBox.SelectedIndex == 0)
+                switch (figureBox.SelectedIndex)
                 {
-                    selectedFigure = square;
-                }
-                else
-                {
-                    selectedFigure = circle;
+                    case 0:
+                        selectedFigure = square;
+                        break;
+
+                    case 1:
+                        selectedFigure = circle;
+                        break;
+
+                    case 2:
+                        selectedFigure = rhomb;
+                        break;
                 }
             };
 
