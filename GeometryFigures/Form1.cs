@@ -8,6 +8,9 @@ namespace GeometryFigures
     public partial class Form1 : Form
     {
         private readonly Square square;
+        private readonly Circle circle;
+
+        private Figure selectedFigure;
 
         public Form1()
         {
@@ -25,39 +28,66 @@ namespace GeometryFigures
             Controls.Add(canvas);
 
             square = new Square(120, 120, 80, canvas);
+            circle = new Circle(120, 250, 40, canvas);
+
+            selectedFigure = square;
+
+            ComboBox figureBox = new ComboBox();
+            figureBox.Location = new Point(15, 20);
+            figureBox.Size = new Size(140, 30);
+            figureBox.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            figureBox.Items.Add("Квадрат");
+            figureBox.Items.Add("Коло");
+
+            figureBox.SelectedIndex = 0;
+
+            figureBox.SelectedIndexChanged += (sender, e) =>
+            {
+                if (figureBox.SelectedIndex == 0)
+                {
+                    selectedFigure = square;
+                }
+                else
+                {
+                    selectedFigure = circle;
+                }
+            };
+
+            Controls.Add(figureBox);
 
             Button drawButton = new Button();
             drawButton.Text = "Намалювати";
-            drawButton.Location = new Point(15, 15);
+            drawButton.Location = new Point(165, 15);
             drawButton.Size = new Size(150, 35);
 
             drawButton.Click += (sender, e) =>
             {
-                square.DrawBlack();
+                selectedFigure.DrawBlack();
             };
 
             Controls.Add(drawButton);
 
             Button hideButton = new Button();
             hideButton.Text = "Стерти";
-            hideButton.Location = new Point(175, 15);
+            hideButton.Location = new Point(325, 15);
             hideButton.Size = new Size(150, 35);
 
             hideButton.Click += (sender, e) =>
             {
-                square.HideDrawingBackGround();
+                selectedFigure.HideDrawingBackGround();
             };
 
             Controls.Add(hideButton);
 
             Button moveButton = new Button();
             moveButton.Text = "Рух праворуч";
-            moveButton.Location = new Point(335, 15);
+            moveButton.Location = new Point(485, 15);
             moveButton.Size = new Size(150, 35);
 
             moveButton.Click += (sender, e) =>
             {
-                square.MoveRight();
+                selectedFigure.MoveRight();
             };
 
             Controls.Add(moveButton);
